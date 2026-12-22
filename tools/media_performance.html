@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>광고 매체별 성과관리 시트 · 세미나 모집 캠페인</title>
+<style>
+  :root { --red:#E83828; --ink:#111111; --gray:#595959; --mute:#8C8C8C; --line:#E5E5E5; --bg:#F7F7F7; --kakao:#F2B705; --meta:#1877F2; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; padding:40px 20px 60px; }
+  .eyebrow { color:var(--red); font-weight:700; font-size:13px; letter-spacing:.04em; }
+  h1 { font-size:28px; margin:6px 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--gray); font-size:14px; margin:0 0 24px; line-height:1.5; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  .label { color:var(--gray); font-size:13px; display:flex; align-items:center; gap:6px; }
+  .sw { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .big { font-size:30px; font-weight:800; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .big small { font-size:14px; font-weight:600; color:var(--gray); margin-left:6px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .legend { display:flex; gap:16px; font-size:13px; color:var(--gray); margin-bottom:8px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  #chart { position:relative; }
+  #chart svg { width:100%; display:block; }
+  .tip { position:absolute; pointer-events:none; background:#fff; border:1px solid var(--line); box-shadow:0 4px 14px rgba(0,0,0,.08); border-radius:8px; padding:6px 10px; font-size:12px; white-space:nowrap; display:none; }
+  table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--gray); font-weight:600; font-size:12px; }
+  .tablewrap { overflow-x:auto; max-height:420px; overflow-y:auto; }
+  .notes { color:var(--gray); font-size:13px; line-height:1.6; margin-top:16px; }
+  .notes ul { margin:6px 0 0; padding-left:18px; }
+  .gap { height:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">AD PERFORMANCE SHEET · 김여진 제작</div>
+  <h1>광고 매체별 성과관리 시트</h1>
+  <p class="sub">세미나 모집 캠페인(2026.11.19 – 12.15) · 카카오모먼트·Meta 광고 UTM 링크로 모집 페이지에 들어온 <b>일별 유입 세션</b>을 매체별로 관리한 시트입니다. 출처 GA4.</p>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2>일별 유입 세션</h2>
+    <div class="legend"><span><i class="sw" style="background:var(--kakao)"></i>카카오모먼트</span><span><i class="sw" style="background:var(--meta)"></i>Meta</span></div>
+    <div id="chart"><div class="tip" id="tip"></div></div>
+  </section>
+  <div class="gap"></div>
+  <section class="card">
+    <h2>일별 숫자</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>날짜</th><th>카카오</th><th>Meta</th><th>합계</th><th>누적</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <div class="notes">
+    <b>집계 기준</b>
+    <ul>
+      <li>GA4 Mobile + PC 합산, 트래픽 획득 보고서 · 세션 캠페인 × 소스/매체 × 날짜 (2026.12.16 조회)</li>
+      <li>광고 클릭 수가 아니라 랜딩 페이지 유입 세션 수입니다.</li>
+      <li>11/19·11/23의 소량 유입은 집행 전 테스트성 유입, 실제 집행 유입은 11/24부터입니다.</li>
+    </ul>
+  </div>
+</div>
+<script>
+const RAW = `date,kakao,meta
+2026-11-19,0,1
+2026-11-20,0,0
+2026-11-21,0,0
+2026-11-22,0,0
+2026-11-23,1,10
+2026-11-24,62,76
+2026-11-25,58,134
+2026-11-26,53,70
+2026-11-27,51,109
+2026-11-28,46,62
+2026-11-29,37,78
+2026-11-30,58,60
+2026-12-01,53,75
+2026-12-02,37,81
+2026-12-03,43,66
+2026-12-04,36,77
+2026-12-05,46,64
+2026-12-06,55,90
+2026-12-07,47,103
+2026-12-08,60,95
+2026-12-09,48,111
+2026-12-10,44,100
+2026-12-11,30,74
+2026-12-12,42,79
+2026-12-13,41,101
+2026-12-14,43,27
+2026-12-15,46,0`;
+const rows = RAW.trim().split("\n").slice(1).map(l => { const [d,k,m] = l.split(","); return {date:d, kakao:+k, meta:+m}; })
+  .filter(r => r.kakao + r.meta > 0);
+let cum = 0; rows.forEach(r => { r.total = r.kakao + r.meta; cum += r.total; r.cum = cum; });
+const sumK = rows.reduce((a,r)=>a+r.kakao,0), sumM = rows.reduce((a,r)=>a+r.meta,0), sum = sumK + sumM;
+const fmt = n => n.toLocaleString("ko-KR");
+const md = d => d.slice(5).replace("-", ".");
+
+const kpis = [["누적 유입 (전체)", sum, null, ""], ["카카오모먼트", sumK, "var(--kakao)", Math.round(sumK/sum*100)+"%"], ["Meta", sumM, "var(--meta)", Math.round(sumM/sum*100)+"%"],
+              ["일 평균 (집행 기간)", Math.round(rows.filter(r=>r.date>="2026-11-24").reduce((a,r)=>a+r.total,0)/rows.filter(r=>r.date>="2026-11-24").length), null, ""]];
+document.getElementById("kpis").innerHTML = kpis.map(([l,v,c,s]) =>
+  `<div class="card"><div class="label">${c?`<i class="sw" style="background:${c}"></i>`:""}${l}</div><div class="big">${fmt(v)}${s?`<small>${s}</small>`:""}</div></div>`).join("");
+
+document.getElementById("rows").innerHTML = rows.map(r =>
+  `<tr><td>${md(r.date)}</td><td>${fmt(r.kakao)}</td><td>${fmt(r.meta)}</td><td><b>${fmt(r.total)}</b></td><td>${fmt(r.cum)}</td></tr>`).join("");
+
+function draw() {
+  const box = document.getElementById("chart"), W = box.clientWidth, H = 300, P = {l:36, r:12, t:12, b:28};
+  const max = Math.ceil(Math.max(...rows.map(r=>Math.max(r.kakao,r.meta)))/20)*20;
+  const x = i => P.l + i*(W-P.l-P.r)/(rows.length-1), y = v => H-P.b - v*(H-P.t-P.b)/max;
+  const line = key => rows.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(r[key]).toFixed(1)).join("");
+  let g = "";
+  for (let v=0; v<=max; v+=max/4) g += `<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${P.l-6}" y="${y(v)+4}" font-size="11" fill="#8C8C8C" text-anchor="end">${v}</text>`;
+  rows.forEach((r,i)=>{ if (i%3===0) g += `<text x="${x(i)}" y="${H-8}" font-size="11" fill="#8C8C8C" text-anchor="middle">${md(r.date)}</text>`; });
+  const svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}
+    <path d="${line("kakao")}" fill="none" stroke="#F2B705" stroke-width="2.5"/>
+    <path d="${line("meta")}" fill="none" stroke="#1877F2" stroke-width="2.5"/>
+    <line id="hov" y1="${P.t}" y2="${H-P.b}" stroke="#bbb" stroke-dasharray="3 3" style="display:none"/>
+    <rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="transparent" id="hit"/></svg>`;
+  box.querySelectorAll("svg").forEach(e=>e.remove());
+  box.insertAdjacentHTML("afterbegin", svg);
+  const tip = document.getElementById("tip"), hov = box.querySelector("#hov");
+  box.querySelector("#hit").addEventListener("mousemove", e => {
+    const rect = box.getBoundingClientRect(), mx = e.clientX - rect.left;
+    const i = Math.max(0, Math.min(rows.length-1, Math.round((mx-P.l)/((W-P.l-P.r)/(rows.length-1))))), r = rows[i];
+    hov.setAttribute("x1", x(i)); hov.setAttribute("x2", x(i)); hov.style.display = "";
+    tip.style.display = "block"; tip.innerHTML = `<b>${md(r.date)}</b> · 카카오 ${r.kakao} · Meta ${r.meta} · 합계 ${r.total}`;
+    tip.style.left = Math.min(W-tip.offsetWidth, Math.max(0, x(i)-tip.offsetWidth/2)) + "px"; tip.style.top = "0px";
+  });
+  box.querySelector("#hit").addEventListener("mouseleave", () => { tip.style.display = "none"; hov.style.display = "none"; });
+}
+draw(); addEventListener("resize", draw);
+</script>
+</body>
+</html>
